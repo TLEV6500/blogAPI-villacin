@@ -59,6 +59,11 @@ module.exports.details = async (req, res) => {
 
     return res.status(200).json({
         message: "OK",
-        user: { id: user._id, username: user.username, email: user.email },
+        user: {
+            id: user._id,
+            username: user.username,
+            email: user.email,
+            isAdmin: user.isAdmin,
+        },
     });
 };
