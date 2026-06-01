@@ -1,6 +1,6 @@
 const User = require("../models/User");
 const { hashPassword, comparePassword } = require("../utils/password.js");
-const { generateToken } = require("../utils/jwt");
+const { generateToken, verifyToken } = require("../utils/jwt");
 
 module.exports.login = async (req, res) => {
     if (!req.body) {
@@ -50,7 +50,9 @@ module.exports.register = async (req, res) => {
 };
 
 module.exports.details = async (req, res) => {
-    const user = await User.findById(req.user.id).lean();
+    // console.log("User details: ", req.user);
+    const { id: userId } = verifyToken(req.user.token);
+    const user = await User.findById(userId).lean();
     if (!user) {
         return res.status(404).json({ message: "User not found" });
     }
