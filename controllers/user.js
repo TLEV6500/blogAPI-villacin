@@ -1,0 +1,60 @@
+const User = require("../models/User");
+const { hashPassword, comparePassword } = require("../utils/password");
+
+module.exports.login = async (req, res) => {
+    if (!req.body) {
+        return res.status(400).json({ message: "Bad Request" });
+    }
+
+    const { email, password } = req.body;
+    if (!email || !password) {
+        return res.status(400).json({ message: "Bad Request" });
+    }
+
+    const user = await User.findOne({ email }).lean();
+    if (!user) {
+        return res.status(404).json({ message: "User not found" });
+    }
+
+    if (!(await comparePassword(password, user.password))) {
+        return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const token = generateToken(user);
+
+    return res.status(200).json({
+        token,
+        message: "Logged in successfully",
+    });
+};
+
+module.exports.register = async (req, res) => {
+    if (!req.body) {
+        return res.status(400).json({ message: "Bad Request" });
+    }
+
+    const { username, email, password } = req.body;
+    if (!username || !email || !password) {
+        return res.status(400).json({ message: "Bad Request" });
+    }
+
+    const hashedPassword = await hashPassword(password);
+    const user = new User({ username, email, password: hashedPassword });
+    await user.save();
+
+    return res.status(200).json({
+        message: "Registered successfully",
+    });
+};
+
+module.exports.details = async (req, res) => {
+    const user = await User.findById(req.user.id).lean();
+    if (!user) {
+        return res.status(404).json({ message: "User not found" });
+    }
+
+    return res.status(200).json({
+        message: "OK",
+        user: { id: user._id, username: user.username, email: user.email },
+    });
+};
