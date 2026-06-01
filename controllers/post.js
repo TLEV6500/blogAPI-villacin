@@ -19,17 +19,15 @@ module.exports.createPost = async (req, res) => {
 };
 
 module.exports.getPost = async (req, res) => {
+    // console.log("Getting post", req.params.id);
     let posts = null;
     if (req.params.id) posts = [await Post.findById(req.params.id).lean()];
     else posts = await Post.find().lean();
 
-    console.log("posts", posts);
+    // console.log("posts", posts);
 
-    if (!posts || posts.length === 0) {
-        return res.status(404).json({ message: "No post found" });
-    }
     res.status(200).json({
-        message: "Posts found",
+        message: `${posts.length} posts found`,
         posts,
     });
 };
