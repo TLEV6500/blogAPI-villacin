@@ -1,22 +1,24 @@
 const User = require("../models/User");
-const { hashPassword, comparePassword } = require("../utils/password");
+const { hashPassword, comparePassword } = require("../utils/password.js");
+const { generateToken } = require("../utils/jwt");
 
 module.exports.login = async (req, res) => {
     if (!req.body) {
         return res.status(400).json({ message: "Bad Request" });
     }
 
-    const { email, password } = req.body;
-    if (!email || !password) {
+    const { email, username, password } = req.body;
+    if ((!email && !username) || !password) {
         return res.status(400).json({ message: "Bad Request" });
     }
 
-    const user = await User.findOne({ email }).lean();
+    const user = await User.findOne({ $or: [{ email }, { username }] }).lean();
     if (!user) {
         return res.status(404).json({ message: "User not found" });
     }
 
     if (!(await comparePassword(password, user.password))) {
+        // console.log(password, user.password);
         return res.status(401).json({ message: "Unauthorized" });
     }
 
