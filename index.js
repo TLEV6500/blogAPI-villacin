@@ -11,7 +11,10 @@ const userRouter = require("./routes/user");
 app.use("/user", userRouter);
 const postRouter = require("./routes/post");
 app.use("/post", postRouter);
+const pexelsRouter = require("./routes/pexels");
+app.use("/pexels", pexelsRouter);
 const errorHandler = require("./middleware/error");
+
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 4000;
