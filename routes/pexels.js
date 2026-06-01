@@ -1,5 +1,5 @@
-import { createClient } from "pexels";
-const pexels = createClient(import.meta.env.PEXELS_API_KEY);
+const { createClient } = require("pexels");
+const pexels = createClient(process.env.PEXELS_API_KEY);
 
 const router = require("express").Router();
 
@@ -14,4 +14,4 @@ router.get("/photos/:id", async (req, res) => {
     res.json(photo);
 });
 
-export default router;
+module.exports = router;
