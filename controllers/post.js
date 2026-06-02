@@ -1,4 +1,5 @@
 const Post = require("../models/Post.js");
+const { verifyToken } = require("../utils/jwt.js");
 
 module.exports.createPost = async (req, res) => {
     if (!req.user) {
@@ -9,8 +10,11 @@ module.exports.createPost = async (req, res) => {
             .status(400)
             .json({ message: "Title and content are required" });
     }
-    const { title, content } = req.body;
-    const post = new Post({ title, content, author: req.user.id });
+    const { title, content, coverImg = {}, author } = req.body;
+    // console.log(req.user.id, "Posting new post", { title, content, author });
+    const { id: authorId } = verifyToken(req.user.token);
+    const post = new Post({ title, content, author: authorId, coverImg });
+    // console.log("Posting new post", { title, content, author: authorId });
     await post.save();
     res.status(201).json({
         message: "Post created successfully",

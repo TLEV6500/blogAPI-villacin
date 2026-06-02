@@ -8,7 +8,10 @@ const PostSchema = new mongoose.Schema({
         ref: "User",
         required: true,
     },
-    coverImgId: { type: String, required: true },
+    coverImg: {
+        url: { type: String, required: false },
+        alt: { type: String, required: false },
+    },
     createdAt: { type: Date, default: Date.now },
     updatedAt: { type: Date, default: Date.now },
 });
